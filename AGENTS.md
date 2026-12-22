@@ -3,11 +3,11 @@
 Rules for AI coding tools in this repo.
 
 ## What this repo is
-The WeBuddhist app, in Flutter, and the mother app for community apps. A community app is a copy of this repo for one community, with its own name, look and features, and it pulls changes from `develop`.
+Highest Dhamma, the app for the Bodhipakkhiya Dhamma Foundation community, in Flutter. It is a community app: a fork of the mother app, [WeBuddhist-app](https://github.com/WeBuddhist/WeBuddhist-app), with its own name, look and features, and it pulls changes from the mother app's `develop` ([how](CONTRIBUTING.md#pulling-updates-from-webuddhist)). Its brand is `brand/highest-dhamma/`. It uses WeBuddhist's backend for accounts and community data, and WeBuddhist's library for texts.
 
 ## Run and check
 - The Flutter version is pinned in `.fvmrc`. With fvm, use `fvm flutter` and `fvm dart`.
-- Run an app on the testing server: `flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/<app>/brand.json`. Without the flag, the app is WeBuddhist.
+- Run the app on the testing server: `flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/highest-dhamma/brand.json`. Without the flag, the app is WeBuddhist.
 - The checks CI runs, in order:
   ```sh
   flutter pub get --enforce-lockfile
@@ -18,11 +18,14 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
   flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
   flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
   ```
+  CI doesn't test this app's own brand yet, so also run:
+  ```sh
+  flutter test --dart-define-from-file=brand/highest-dhamma/brand.json test/core/brand/
+  ```
 - `dart run tool/brand.dart doctor <app>` checks a brand folder and this computer's setup for it.
 
 ## Branches and commits
-- In the mother app, branch from `develop` and open pull requests to `develop`. Never push to `develop` or `main`.
-- In a community app, work on `main`.
+- Branch from `develop` and open pull requests to this repo's `develop`, never to `main`. Never push to `develop` or `main`.
 - Conventional Commits with a scope: `feat(brand): …`, `fix(reader): …`.
 
 ## Brands

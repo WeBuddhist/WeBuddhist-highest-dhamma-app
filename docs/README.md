@@ -1,4 +1,8 @@
-# WeBuddhist App — Documentation Hub
+# Highest Dhamma — Documentation Hub
+
+Most of these docs come from the WeBuddhist app, whose code this app shares.
+Where they say "WeBuddhist" they describe that shared code; the project
+[README](../README.md) says what differs here.
 
 Start here when you need more than the project [README](../README.md).
 [SUMMARY.md](./SUMMARY.md) lists every Markdown doc in the repository with its
@@ -9,7 +13,7 @@ status.
 | Location | What it holds |
 | --- | --- |
 | [`/README.md`](../README.md) | Setup, flavors, env keys, project structure, CI overview |
-| [`/CONTRIBUTING.md`](../CONTRIBUTING.md) | Automatic versioning rules |
+| [`/CONTRIBUTING.md`](../CONTRIBUTING.md) | Branches, pulling updates from WeBuddhist, how WeBuddhist versions and releases |
 | [`lib/features/<feature>/doc/README.md`](../lib/features/doc/README.md) | **Primary per-feature docs** — read the relevant one before changing a feature |
 | `docs/architecture/` | Cross-cutting design notes |
 | `docs/implementation/` | Notes on specific integrations and features |

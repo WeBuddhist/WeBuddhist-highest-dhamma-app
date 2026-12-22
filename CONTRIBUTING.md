@@ -1,4 +1,36 @@
-# Contributing
+# Contributing to Highest Dhamma
+
+## Branches
+
+- Branch from `develop` and open every pull request to `develop`, never to
+  `main`.
+- `main` changes only by merging `develop` into it.
+- A new feature goes behind its own `BRAND_FEATURE_*` switch, off for WeBuddhist
+  ([AGENTS.md](AGENTS.md#brands)), so it can be offered to the WeBuddhist app too.
+
+## Pulling updates from WeBuddhist
+
+WeBuddhist's fixes and features arrive by merging its `develop` into ours:
+
+```sh
+git remote add upstream https://github.com/WeBuddhist/WeBuddhist-app.git   # once
+git fetch upstream
+git switch develop && git pull
+git switch -c chore/pull-webuddhist
+git merge upstream/develop
+git push -u origin chore/pull-webuddhist
+```
+
+Open the pull request to this repo's `develop` (GitHub may suggest WeBuddhist's),
+and merge it with a merge commit, not a squash, so the next update merges cleanly.
+
+## Releases
+
+Highest Dhamma has no release workflow yet. Merging to `main` publishes nothing
+and doesn't change the version.
+
+The rest of this page is how **WeBuddhist** releases, kept as the model for ours.
+Its workflow runs only in WeBuddhist's repo.
 
 ## Versioning (automatic — don't edit the version by hand)
 
@@ -12,7 +44,7 @@ CI bumps the app version from your **commit messages** / **branch names**:
 
 **No convention → patch.** That's the only rule you need.
 
-### How a change reaches users
+### How a change reaches WeBuddhist's users
 
 There is one app, `org.pecha.app`. Which server a build talks to is picked by
 its entry file (always `--flavor prod`):
