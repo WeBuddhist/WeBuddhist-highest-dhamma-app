@@ -39,6 +39,21 @@ abstract final class Brand {
     defaultValue: _allLanguages,
   );
 
+  // Where people get this app. Empty until it's listed: the app then doesn't
+  // offer to share itself, and doesn't check that store for updates.
+  static const String shareUrl = String.fromEnvironment(
+    'BRAND_SHARE_URL',
+    defaultValue: 'https://join.webuddhist.com/get-app',
+  );
+  static const String appStoreUrl = String.fromEnvironment(
+    'BRAND_APP_STORE_URL',
+    defaultValue: 'https://apps.apple.com/app/webuddhist/id6745810914',
+  );
+  static const String playStoreUrl = String.fromEnvironment(
+    'BRAND_PLAY_STORE_URL',
+    defaultValue: 'https://play.google.com/store/apps/details?id=org.pecha.app',
+  );
+
   /// The interface languages every brand can choose from.
   static const String _allLanguages =
       'en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it';
@@ -254,6 +269,9 @@ abstract final class Brand {
     'BRAND_WORDMARK_SECOND': wordmarkSecond,
     'BRAND_LOGO_ASSET': logoAsset,
     'BRAND_LANGUAGES': languagesSetting,
+    'BRAND_SHARE_URL': shareUrl,
+    'BRAND_APP_STORE_URL': appStoreUrl,
+    'BRAND_PLAY_STORE_URL': playStoreUrl,
     'BRAND_COLOR_PRIMARY': colorPrimary,
     'BRAND_COLOR_PRIMARY_LIGHT': colorPrimaryLight,
     'BRAND_COLOR_PRIMARY_DARK': colorPrimaryDark,

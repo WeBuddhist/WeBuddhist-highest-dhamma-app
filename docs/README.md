@@ -26,6 +26,9 @@ status.
   Tolgee CDN, locale tag mapping, adding keys, the `tool/tolgee_sync.dart` CLI.
 - **[Local-first architecture](./architecture/LOCAL_FIRST_ARCHITECTURE.md)** —
   the Hive-backed local-first pattern used by Home, Mala and Me stats.
+- **[Separating from WeBuddhist](./implementation/SEPARATING_FROM_WEBUDDHIST.md)** —
+  which environment values to share, which this app needs of its own, and what
+  still points at WeBuddhist.
 - **[Airbridge setup](./implementation/AIRBRIDGE_SETUP.md)** — attribution /
   deep-link SDK and how its native secrets are injected.
 - **[Force update modal](./implementation/FORCE_UPDATE_MODAL.md)** — the

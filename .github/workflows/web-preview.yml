@@ -93,7 +93,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: 🏗️ Build web
-        run: flutter build web --release -t lib/main_staging.dart --no-wasm-dry-run
+        run: flutter build web --release -t lib/main_staging.dart --no-wasm-dry-run --dart-define-from-file=brand/highest-dhamma/brand.json
 
       # Lets anyone check which commit the preview is running: /build.txt
       - name: 🏷️ Stamp the build
@@ -103,7 +103,8 @@ jobs:
       # serves preview.webuddhist.com. Run from the repository root, so the
       # deploy includes the functions/ folder (the library proxy).
       - name: 🚀 Deploy to Cloudflare Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        # preview.webuddhist.com is WeBuddhist's site: only the mother app deploys.
+        if: github.repository == 'WeBuddhist/WeBuddhist-app' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

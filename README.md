@@ -95,7 +95,10 @@ cp .env.example .env.dev
 cp .env.example .env.staging
 cp .env.example .env.prod
 ```
-Edit each file with the values for that environment. Keys read by the app
+Edit each file with the values for that environment. For testing, WeBuddhist's
+values work as they are;
+[Separating from WeBuddhist](docs/implementation/SEPARATING_FROM_WEBUDDHIST.md)
+says which ones this app needs of its own. Keys read by the app
 (see `lib/env.dart` and `lib/features/auth/application/config_service.dart`):
 
 | Variable | Required | Description |
@@ -103,9 +106,8 @@ Edit each file with the values for that environment. Keys read by the app
 | `BASE_API_URL` | yes | WeBuddhist backend base URL |
 | `ENVIRONMENT` | yes | `development` / `staging` / `production` |
 | `LIBRARY_API_URL` | no | Library (texts) API; defaults to `https://library.webuddhist.com` |
+| `LIBRARY_API_KEY` | yes | Key for the library; without it, texts and chants don't load |
 | `LIBRARY_CHANTS_TAG_ID` | yes for chants | Library tag that marks chants |
-| `AUTH0_SCHEME` | yes | Auth0 callback scheme (`org.pecha.app`, `.dev`, `.staging`) |
-| `AUTH0_DOMAIN` / `AUTH0_CLIENT_ID` / `AUTH0_AUDIENCE` | no | Fallbacks; normally fetched from the backend `/props` endpoint |
 | `LOCATIONIQ_TOKEN` | no | Event venue search; empty hides the search box |
 
 > The `.env.*` files are bundled into the app as assets and can be extracted
@@ -396,8 +398,9 @@ and [`lib/core/config/router/README.md`](lib/core/config/router/README.md).
 
 ## 🚚 CI/CD (GitHub Actions)
 
-**This repo runs tests only.** The release and Tolgee sync workflows below run
-only in WeBuddhist's repo, because they publish WeBuddhist's app. Highest Dhamma
+**This repo runs checks on pull requests only.** The release, store build and
+Tolgee sync workflows below run only in WeBuddhist's repo, because they publish
+WeBuddhist's app. Highest Dhamma
 needs its own store listings and release workflow before it can ship.
 
 | Workflow | Trigger | What it does |

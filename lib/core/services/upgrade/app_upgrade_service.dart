@@ -74,7 +74,12 @@ class AppUpgradeService {
     }
   }
 
-  /// Open the WeBuddhist listing in the App Store (iOS) or Play Store
+  /// This app's own listing on this phone's store. Empty until it's listed;
+  /// there is then nothing to update to.
+  static String get storeUrl =>
+      PlatformInfo.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl;
+
+  /// Open the app's listing in the App Store (iOS) or Play Store
   /// (Android).
   ///
   /// Uses the fixed store URLs from [AppConfig] rather than
@@ -82,8 +87,8 @@ class AppUpgradeService {
   /// lookup returned no listing URL and, on Android 11+, when `canLaunchUrl`
   /// is blocked by package visibility rules.
   static Future<void> openAppStore() async {
-    final url =
-        PlatformInfo.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl;
+    final url = storeUrl;
+    if (url.isEmpty) return;
 
     try {
       final launched = await launchUrl(

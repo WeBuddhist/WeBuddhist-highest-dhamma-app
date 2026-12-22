@@ -56,3 +56,4 @@ jobs:
         run: |
           flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
           flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
+          flutter test --dart-define-from-file=brand/highest-dhamma/brand.json test/core/brand/

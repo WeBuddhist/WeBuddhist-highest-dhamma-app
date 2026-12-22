@@ -17,9 +17,6 @@ Highest Dhamma, the app for the Bodhipakkhiya Dhamma Foundation community, in Fl
   flutter test
   flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
   flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
-  ```
-  CI doesn't test this app's own brand yet, so also run:
-  ```sh
   flutter test --dart-define-from-file=brand/highest-dhamma/brand.json test/core/brand/
   ```
 - `dart run tool/brand.dart doctor <app>` checks a brand folder and this computer's setup for it.
