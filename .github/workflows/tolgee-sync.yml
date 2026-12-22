@@ -18,6 +18,8 @@ concurrency:
 jobs:
   sync:
     name: Sync Tolgee and ARB
+    # Every app shares one Tolgee project; the mother app syncs it.
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
