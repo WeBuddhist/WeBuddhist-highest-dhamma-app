@@ -9,7 +9,7 @@ what in the code still points at WeBuddhist. Never write key values here.
 | --- | --- | --- |
 | `BASE_API_URL` | yes | Yes: same backend |
 | `LIBRARY_API_URL` | yes | Yes: same library |
-| `LIBRARY_API_KEY` | yes | Yes for testing. Get this app its own before release, so it can be limited or replaced without touching WeBuddhist |
+| `LIBRARY_API_KEY` | yes | Yes for testing. The testing library answers 401 if this key is sent with `X-Application: highest-dhamma`, so the app sends no such header to the library. Get this app its own before release, so it can be limited or replaced without touching WeBuddhist |
 | `LIBRARY_CHANTS_TAG_ID` | yes | Yes: it names a tag in the shared library |
 | `ENVIRONMENT` | yes | Same values: `development`, `staging`, `production` |
 | `POSTHOG_API_KEY` | no | No: its own project, or leave empty (analytics off) |
