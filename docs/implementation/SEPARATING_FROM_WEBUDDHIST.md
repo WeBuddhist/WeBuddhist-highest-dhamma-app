@@ -29,7 +29,7 @@ Everything in these files ships inside the app and can be read from it.
 2. **Link the foundation's space** to the app ID. Only linked spaces show.
 3. **Add this app to WeBuddhist's Firebase project** (`webuddhist-app`). It has to
    be that project, because the backend accepts sign-ins from one project only.
-   Add an Android app for `org.webuddhist.highestdhamma` with its signing
+   Add an Android app for `com.webuddhist.highestdhamma` with its signing
    fingerprints, and an iOS app for the same ID, then replace the
    `google-services.json` and `GoogleService-Info.plist` files.
 

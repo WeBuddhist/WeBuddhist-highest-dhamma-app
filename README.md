@@ -170,7 +170,7 @@ flutter run --flavor prod -t lib/main_staging.dart \
 In VS Code, pick **Highest Dhamma (testing server)**. To check the brand and
 your computer's setup, run `dart run tool/brand.dart doctor highest-dhamma`.
 
-Android builds also need a Firebase app for `org.webuddhist.highestdhamma`, with
+Android builds also need a Firebase app for `com.webuddhist.highestdhamma`, with
 its config saved as `android/app/src/prod/google-services.json`. The file here
 now is WeBuddhist's, so Android doesn't build with this brand yet.
 

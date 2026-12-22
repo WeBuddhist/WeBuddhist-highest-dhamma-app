@@ -1,5 +1,5 @@
 // Written from brand/highest-dhamma/brand.json. Don't edit; run:
 //   dart run tool/brand.dart ios highest-dhamma
 // Every iOS build uses these, with or without the brand file.
-BRAND_BUNDLE_ID=org.webuddhist.highestdhamma
+BRAND_BUNDLE_ID=com.webuddhist.highestdhamma
 BRAND_APP_NAME=Highest Dhamma
