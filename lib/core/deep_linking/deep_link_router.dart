@@ -173,7 +173,7 @@ class DeepLinkRouter {
     final scheme = uri.scheme.toLowerCase();
     final host = uri.host.toLowerCase();
 
-    return scheme == 'webuddhist' ||
+    return Brand.isAppLinkScheme(scheme) ||
         host == 'join.webuddhist.com' ||
         host.endsWith('.airbridge.io') ||
         host.endsWith('.abr.ge');
@@ -184,7 +184,7 @@ class DeepLinkRouter {
       return _resolveFirstPartyAppLink(uri);
     }
 
-    if (uri.scheme.toLowerCase() == 'webuddhist') {
+    if (Brand.isAppLinkScheme(uri.scheme)) {
       return _resolveWebuddhistSchemeLink(uri);
     }
 

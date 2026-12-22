@@ -80,7 +80,7 @@ class AirbridgeDeepLinkService {
     if (!DeepLinkRouter.isAirbridgeLink(uri)) return null;
     final raw = uri.queryParameters['deeplink_url'];
     final carried = raw == null ? null : Uri.tryParse(raw);
-    if (carried == null || carried.scheme.toLowerCase() != 'webuddhist') {
+    if (carried == null || !Brand.isAppLinkScheme(carried.scheme)) {
       return null;
     }
     return carried;

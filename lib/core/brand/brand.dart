@@ -54,6 +54,25 @@ abstract final class Brand {
     defaultValue: 'https://play.google.com/store/apps/details?id=org.pecha.app',
   );
 
+  /// Whether usage and crash data go to the Firebase project, which is
+  /// WeBuddhist's. The Android and iOS builds read it; nothing in Dart does.
+  static const bool firebaseReporting = bool.fromEnvironment(
+    'BRAND_FIREBASE_REPORTING',
+    defaultValue: true,
+  );
+
+  /// The app's own link scheme, as in `webuddhist://events/{id}`: the phone
+  /// opens this app, and no other brand's, for these links.
+  static const String linkScheme = id;
+
+  /// Whether a link with this [scheme] is for the app. The shared backend and
+  /// website write `webuddhist://` links for every brand, so inside the app
+  /// those count too.
+  static bool isAppLinkScheme(String scheme) {
+    final lower = scheme.toLowerCase();
+    return lower == linkScheme || lower == 'webuddhist';
+  }
+
   /// The interface languages every brand can choose from.
   static const String _allLanguages =
       'en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it';
@@ -272,6 +291,7 @@ abstract final class Brand {
     'BRAND_SHARE_URL': shareUrl,
     'BRAND_APP_STORE_URL': appStoreUrl,
     'BRAND_PLAY_STORE_URL': playStoreUrl,
+    'BRAND_FIREBASE_REPORTING': firebaseReporting,
     'BRAND_COLOR_PRIMARY': colorPrimary,
     'BRAND_COLOR_PRIMARY_LIGHT': colorPrimaryLight,
     'BRAND_COLOR_PRIMARY_DARK': colorPrimaryDark,

@@ -53,12 +53,12 @@ WeBuddhist's repo. When there is one, these GitHub Actions secrets are needed:
 
 | What | Where | Effect |
 | --- | --- | --- |
-| iOS Firebase files and Google client IDs | `ios/Runner/config/`, `ios/Runner/GoogleService-Info.plist`, `ios/Flutter/*.xcconfig` | They are for `org.pecha.app`, so sign-in may fail on iOS and notifications won't arrive |
+| iOS Firebase files and Google client IDs | `ios/Runner/config/`, `ios/Runner/GoogleService-Info.plist`, `ios/Flutter/*.xcconfig` | They are for `org.pecha.app`, so sign-in may fail on iOS and notifications won't arrive. Usage and crash data aren't sent (`BRAND_FIREBASE_REPORTING`) |
 | iOS signing | Apple Developer account | On a device, the app ID, its `.TimerWidget` and the app groups must be registered first |
 | iOS release job | `.github/workflows/build-ios.yml` | Signs `org.pecha.app`; it runs only in WeBuddhist's repo |
-| iOS icon | `ios/Runner/Assets.xcassets/` | WeBuddhist's, until this app has a logo |
+| App icon | `brand/highest-dhamma/icon/` | A placeholder "H" on every platform, until there is a logo |
 | Android Firebase file | `android/app/src/prod/google-services.json` | Android doesn't build with this brand |
-| Links to content | `lib/core/deep_linking/`, `AndroidManifest.xml`, `ios/Runner/*.entitlements` | Shared links are `webuddhist.com` links, which open the website or WeBuddhist |
+| Links to content | `lib/core/deep_linking/`, `AndroidManifest.xml`, `ios/Runner/*.entitlements` | Shared links are `webuddhist.com` links, which open the website or WeBuddhist. The app's own scheme is `highest-dhamma://`; `webuddhist://` links tapped outside the app open WeBuddhist |
 | Airbridge name `webuddhist` | `android/app/build.gradle.kts`, `ios/Flutter/*.xcconfig`, `airbridge.json` | Off while the token is empty |
 | Privacy policy, terms, About links | `lib/features/more/presentation/` | WeBuddhist's pages; the stores need this app's own |
 | Shared wording | `lib/core/l10n/app_*.arb` | Some share texts and settings say WeBuddhist |

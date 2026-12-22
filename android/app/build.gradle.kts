@@ -31,6 +31,7 @@ val dartDefines: Map<String, String> =
 val brandId = dartDefines["BRAND_ID"] ?: "webuddhist"
 val brandAppName = dartDefines["BRAND_APP_NAME"] ?: "WeBuddhist"
 val brandPackageName = dartDefines["BRAND_PACKAGE_NAME"] ?: "org.pecha.app"
+val brandFirebaseReporting = dartDefines["BRAND_FIREBASE_REPORTING"] ?: "true"
 
 // Escapes a value for an Android string resource.
 fun androidString(value: String): String =
@@ -87,6 +88,9 @@ android {
         buildConfigField("String", "AIRBRIDGE_SDK_TOKEN", "\"$airbridgeToken\"")
         // Manifest placeholder so intent filters resolve the Airbridge domains at build time.
         manifestPlaceholders["airbridgeAppName"] = airbridgeName
+        // The app's own link scheme is its app ID, as in Brand.linkScheme.
+        manifestPlaceholders["brandLinkScheme"] = brandId
+        manifestPlaceholders["brandFirebaseReporting"] = brandFirebaseReporting
     }
 
     val cmKeystorePath: String? = System.getenv("CM_KEYSTORE_PATH")

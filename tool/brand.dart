@@ -284,7 +284,8 @@ final RegExp bundleIdPattern = RegExp(r'^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)+$');
 File _iosBrandFile(Directory root) =>
     File(_join(root.path, 'ios', 'Flutter', 'Brand.xcconfig'));
 
-/// The Xcode settings that give iOS builds [appId]'s name and bundle ID. Xcode
+/// The Xcode settings that make iOS builds [appId]'s: name, bundle ID, link
+/// scheme and Firebase reporting. Xcode
 /// can't read the brand file, so they are written from it and committed.
 String iosBrandSettings(String appId, Map<String, Object?> values) {
   final Object? bundleId = values['BRAND_PACKAGE_NAME'];
@@ -309,7 +310,10 @@ String iosBrandSettings(String appId, Map<String, Object?> values) {
       '//   dart run tool/brand.dart ios $appId\n'
       '// Every iOS build uses these, with or without the brand file.\n'
       'BRAND_BUNDLE_ID=$bundleId\n'
-      'BRAND_APP_NAME=$name\n';
+      'BRAND_APP_NAME=$name\n'
+      'BRAND_LINK_SCHEME=$appId\n'
+      'BRAND_FIREBASE_REPORTING='
+      '${values['BRAND_FIREBASE_REPORTING'] == true ? 'YES' : 'NO'}\n';
 }
 
 /// Writes `ios/Flutter/Brand.xcconfig` for [appId].

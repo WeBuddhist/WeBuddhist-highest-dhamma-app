@@ -9,7 +9,7 @@ Pass the brand file to any `flutter run`, `build` or `test` command:
 flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/<app-id>/brand.json
 ```
 
-Without it the app builds as WeBuddhist, so existing commands, CI and tests work unchanged. iOS is the exception: its name and bundle ID come from `ios/Flutter/Brand.xcconfig`, which `dart run tool/brand.dart ios <app-id>` writes from `brand.json`. The code reads every value through `lib/core/brand/brand.dart`; nothing else reads `brand.json`.
+Without it the app builds as WeBuddhist, so existing commands, CI and tests work unchanged. iOS is the exception: its name, bundle ID, link scheme and Firebase reporting come from `ios/Flutter/Brand.xcconfig`, which `dart run tool/brand.dart ios <app-id>` writes from `brand.json`. The code reads every value through `lib/core/brand/brand.dart`; nothing else reads `brand.json`.
 
 An Android build also needs a Firebase file with a client for the brand's package name, `android/app/src/prod/google-services.json`: the one in this repo knows only WeBuddhist's, so the template and a new brand don't build for Android until their own is in place. Web builds and tests don't need it.
 
@@ -18,7 +18,7 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 
 | Key | What it sets |
 |---|---|
-| `BRAND_ID` | The app ID: the folder name, the `X-Application` header community apps send, and the `application` tag on analytics. Lowercase letters, digits and dashes. |
+| `BRAND_ID` | The app ID: the folder name, the `X-Application` header community apps send, the `application` tag on analytics, and the app's own link scheme (`<app-id>://`). Lowercase letters, digits and dashes. |
 | `BRAND_APP_NAME` | The app's name on the phone and in the app |
 | `BRAND_PACKAGE_NAME` | The Android package name, which the Play Store and Firebase use to tell apps apart |
 | `BRAND_WORDMARK_FIRST`, `BRAND_WORDMARK_SECOND` | The two words of the splash screen wordmark; the second may be empty |
@@ -26,6 +26,7 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 | `BRAND_LANGUAGES` | Interface languages, comma-separated: any of `en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it` |
 | `BRAND_SHARE_URL` | The link people share to get the app. Empty: the app doesn't offer to share itself |
 | `BRAND_APP_STORE_URL`, `BRAND_PLAY_STORE_URL` | The app's own store listings, which the forced-update screen opens. Empty until it's listed there: no update check |
+| `BRAND_FIREBASE_REPORTING` | Whether usage and crash data go to Firebase, on Android and iOS. The Firebase project is WeBuddhist's, so it's `false` for other apps |
 | `BRAND_COLOR_PRIMARY` … `_PRIMARY_SURFACE` | The main colour and its shades: light (20% white), dark (25% black), darkest (42% black), container (90% white), surface (95% white) |
 | `BRAND_COLOR_SURFACE_LIGHT` | The light theme's background |
 | `BRAND_RADIUS_CARD`, `_BUTTON`, `_INPUT`, `_CHIP` | Corner radii in points, whole numbers; snack bars use the chip radius |

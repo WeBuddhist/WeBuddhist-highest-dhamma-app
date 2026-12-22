@@ -3,3 +3,5 @@
 // Every iOS build uses these, with or without the brand file.
 BRAND_BUNDLE_ID=com.webuddhist.highestdhamma
 BRAND_APP_NAME=Highest Dhamma
+BRAND_LINK_SCHEME=highest-dhamma
+BRAND_FIREBASE_REPORTING=NO

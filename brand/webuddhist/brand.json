@@ -9,6 +9,7 @@
   "BRAND_SHARE_URL": "https://join.webuddhist.com/get-app",
   "BRAND_APP_STORE_URL": "https://apps.apple.com/app/webuddhist/id6745810914",
   "BRAND_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.pecha.app",
+  "BRAND_FIREBASE_REPORTING": true,
   "BRAND_COLOR_PRIMARY": "0xFFE94043",
   "BRAND_COLOR_PRIMARY_LIGHT": "0xFFED6669",
   "BRAND_COLOR_PRIMARY_DARK": "0xFFAF3032",
