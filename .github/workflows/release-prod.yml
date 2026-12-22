@@ -34,7 +34,9 @@ permissions:
 jobs:
   prepare:
     name: 🔖 Prepare
-    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+    # Only the mother app releases: every job below publishes WeBuddhist
+    # (org.pecha.app, preview.webuddhist.com), so a community app's fork skips.
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: ubuntu-latest
     outputs:
       mode:          ${{ steps.mode.outputs.mode }}
