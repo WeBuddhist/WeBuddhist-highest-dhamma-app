@@ -2,9 +2,9 @@
 #include "Generated.xcconfig"
 #include? "Secrets.xcconfig"
 
-BUNDLE_ID=org.pecha.app
-APP_NAME=WeBuddhist
-AUTH0_SCHEME=org.pecha.app
+BUNDLE_ID=$(BRAND_BUNDLE_ID)
+APP_NAME=$(BRAND_APP_NAME)
+AUTH0_SCHEME=$(BUNDLE_ID)
 AIRBRIDGE_APP_NAME=webuddhist
 // REVERSED_CLIENT_ID of Runner/config/prod/GoogleService-Info.plist: the URL
 // scheme Google sign-in (and the phone sign-in reCAPTCHA fallback) returns on.

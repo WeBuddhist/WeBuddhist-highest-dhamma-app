@@ -2,6 +2,7 @@
 //
 //   dart run tool/brand.dart new <app-id> --name "<App name>" --package <package.name>
 //   dart run tool/brand.dart doctor <app-id> [--store]
+//   dart run tool/brand.dart ios <app-id>
 //   dart run tool/brand.dart sha1
 //
 // `--root <folder>` runs a command on another copy of the repo (tests use it).
@@ -166,7 +167,8 @@ List<String> createBrand(
   }
   lines
     ..add('')
-    ..add('Next: dart run tool/brand.dart doctor $appId');
+    ..add('Next: dart run tool/brand.dart ios $appId')
+    ..add('Then: dart run tool/brand.dart doctor $appId');
   return lines;
 }
 
@@ -272,6 +274,89 @@ String? addLaunchConfiguration(String launchJson, String entry) {
 }
 
 // ---------------------------------------------------------------------------
+// ios
+// ---------------------------------------------------------------------------
+
+/// A bundle ID, as Apple accepts it. Unlike an Android package name it has no
+/// underscores.
+final RegExp bundleIdPattern = RegExp(r'^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)+$');
+
+File _iosBrandFile(Directory root) =>
+    File(_join(root.path, 'ios', 'Flutter', 'Brand.xcconfig'));
+
+/// The Xcode settings that give iOS builds [appId]'s name and bundle ID. Xcode
+/// can't read the brand file, so they are written from it and committed.
+String iosBrandSettings(String appId, Map<String, Object?> values) {
+  final Object? bundleId = values['BRAND_PACKAGE_NAME'];
+  if (bundleId is! String || !bundleIdPattern.hasMatch(bundleId)) {
+    throw const BrandException(
+      'BRAND_PACKAGE_NAME can\'t be an iOS bundle ID: use letters, digits and '
+      'dots only.',
+    );
+  }
+  final Object? name = values['BRAND_APP_NAME'];
+  // In an xcconfig `//` starts a comment and `$` a variable.
+  if (name is! String ||
+      name.trim().isEmpty ||
+      name.contains('//') ||
+      name.contains(r'$') ||
+      name.contains('\n')) {
+    throw const BrandException(
+      'BRAND_APP_NAME can\'t be empty or contain "//", "\$" or a new line.',
+    );
+  }
+  return '// Written from brand/$appId/brand.json. Don\'t edit; run:\n'
+      '//   dart run tool/brand.dart ios $appId\n'
+      '// Every iOS build uses these, with or without the brand file.\n'
+      'BRAND_BUNDLE_ID=$bundleId\n'
+      'BRAND_APP_NAME=$name\n';
+}
+
+/// Writes `ios/Flutter/Brand.xcconfig` for [appId].
+String writeIosBrand(Directory root, String appId) {
+  final File brandFile = File(_join(_brandDir(root, appId).path, 'brand.json'));
+  if (!brandFile.existsSync()) {
+    throw BrandException('${_relative(root, brandFile)} is missing.');
+  }
+  final Map<String, Object?> values =
+      jsonDecode(brandFile.readAsStringSync()) as Map<String, Object?>;
+  final File target = _iosBrandFile(root);
+  target.parent.createSync(recursive: true);
+  target.writeAsStringSync(iosBrandSettings(appId, values));
+  return 'Wrote ${_relative(root, target)}: iOS builds are now '
+      '${values['BRAND_APP_NAME']} (${values['BRAND_PACKAGE_NAME']}).';
+}
+
+void _checkIosBrand(
+  Directory root,
+  String appId,
+  Map<String, Object?> values,
+  List<CheckResult> results,
+) {
+  final File file = _iosBrandFile(root);
+  if (!file.existsSync()) return;
+  final String expected;
+  try {
+    expected = iosBrandSettings(appId, values);
+  } on BrandException catch (error) {
+    results.add(CheckResult(CheckStatus.fail, error.message));
+    return;
+  }
+  results.add(
+    file.readAsStringSync() == expected
+        ? const CheckResult(
+          CheckStatus.pass,
+          'iOS builds use this brand\'s name and bundle ID',
+        )
+        : CheckResult(
+          CheckStatus.warn,
+          'iOS builds don\'t use this brand\'s name and bundle ID',
+          fix: 'run `dart run tool/brand.dart ios $appId`',
+        ),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // doctor
 // ---------------------------------------------------------------------------
 
@@ -340,6 +425,7 @@ Future<List<CheckResult>> runDoctor(
   final Map<String, Object?>? values = _checkBrandFile(root, appId, results);
   if (values != null) {
     _checkPackage(root, appId, values, results);
+    _checkIosBrand(root, appId, values, results);
     _checkLogo(root, values, results);
     if (!reservedAppIds.contains(appId)) {
       results.add(_checkAssetsFolder(root, appId));
@@ -1260,6 +1346,11 @@ Future<void> main(List<String> arguments) async {
               : '$failures to fix, $warnings to look at.',
         );
         if (failures > 0) exitCode = 1;
+      case 'ios':
+        if (parsed.positional.length != 2) {
+          throw const UsageException('ios needs an app ID.');
+        }
+        stdout.writeln(writeIosBrand(root, parsed.positional[1]));
       case 'sha1':
         exitCode = await printDebugKeyFingerprints();
       default:
@@ -1285,6 +1376,9 @@ Usage:
   dart run tool/brand.dart doctor <app-id> [--store]
       Checks the brand folder and this computer's setup. --store also fails
       on values still the template's.
+  dart run tool/brand.dart ios <app-id>
+      Gives iOS builds the brand's name and bundle ID. Run it again when
+      either changes.
   dart run tool/brand.dart sha1
       Prints this computer's debug key fingerprints, for Firebase.
 

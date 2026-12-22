@@ -22,9 +22,12 @@ backend then shows only the spaces linked to that ID. The ID has to be
 registered in the backend first. Accounts are shared: a member's WeBuddhist
 sign-in works here too.
 
-**Still WeBuddhist's:** iOS builds don't read the brand file, so they carry
-WeBuddhist's name and bundle ID. Some messages, share links and legal pages also
-still say WeBuddhist.
+**On iOS**, Xcode can't read the brand file, so the name and bundle ID come from
+`ios/Flutter/Brand.xcconfig`. After changing either in `brand.json`, run
+`dart run tool/brand.dart ios highest-dhamma` and commit the result.
+
+**Still WeBuddhist's:** the Firebase files, the iOS icon, and the wording of some
+messages, share links and legal pages.
 
 The rest of this README covers the shared code, and "WeBuddhist" in it means the
 original app. The Dart package is `flutter_pecha`.

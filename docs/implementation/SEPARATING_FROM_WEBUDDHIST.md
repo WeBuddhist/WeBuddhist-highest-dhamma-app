@@ -30,7 +30,7 @@ Everything in these files ships inside the app and can be read from it.
 3. **Add this app to WeBuddhist's Firebase project** (`webuddhist-app`). It has to
    be that project, because the backend accepts sign-ins from one project only.
    Add an Android app for `org.webuddhist.highestdhamma` with its signing
-   fingerprints, and an iOS app once the bundle ID is set, then replace the
+   fingerprints, and an iOS app for the same ID, then replace the
    `google-services.json` and `GoogleService-Info.plist` files.
 
 ## Secrets for a release pipeline
@@ -53,7 +53,10 @@ WeBuddhist's repo. When there is one, these GitHub Actions secrets are needed:
 
 | What | Where | Effect |
 | --- | --- | --- |
-| iOS name, bundle ID, app group, Firebase file | `ios/Flutter/*.xcconfig`, `ios/Runner.xcodeproj`, `ios/Runner/config/` | iOS builds are `org.pecha.app`, so one replaces an installed WeBuddhist |
+| iOS Firebase files and Google client IDs | `ios/Runner/config/`, `ios/Runner/GoogleService-Info.plist`, `ios/Flutter/*.xcconfig` | They are for `org.pecha.app`, so sign-in may fail on iOS and notifications won't arrive |
+| iOS signing | Apple Developer account | On a device, the app ID, its `.TimerWidget` and the app groups must be registered first |
+| iOS release job | `.github/workflows/build-ios.yml` | Signs `org.pecha.app`; it runs only in WeBuddhist's repo |
+| iOS icon | `ios/Runner/Assets.xcassets/` | WeBuddhist's, until this app has a logo |
 | Android Firebase file | `android/app/src/prod/google-services.json` | Android doesn't build with this brand |
 | Links to content | `lib/core/deep_linking/`, `AndroidManifest.xml`, `ios/Runner/*.entitlements` | Shared links are `webuddhist.com` links, which open the website or WeBuddhist |
 | Airbridge name `webuddhist` | `android/app/build.gradle.kts`, `ios/Flutter/*.xcconfig`, `airbridge.json` | Off while the token is empty |

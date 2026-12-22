@@ -9,7 +9,7 @@ Pass the brand file to any `flutter run`, `build` or `test` command:
 flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/<app-id>/brand.json
 ```
 
-Without it the app builds as WeBuddhist, so existing commands, CI and tests work unchanged. The code reads every value through `lib/core/brand/brand.dart`; nothing else reads `brand.json`.
+Without it the app builds as WeBuddhist, so existing commands, CI and tests work unchanged. iOS is the exception: its name and bundle ID come from `ios/Flutter/Brand.xcconfig`, which `dart run tool/brand.dart ios <app-id>` writes from `brand.json`. The code reads every value through `lib/core/brand/brand.dart`; nothing else reads `brand.json`.
 
 An Android build also needs a Firebase file with a client for the brand's package name, `android/app/src/prod/google-services.json`: the one in this repo knows only WeBuddhist's, so the template and a new brand don't build for Android until their own is in place. Web builds and tests don't need it.
 
