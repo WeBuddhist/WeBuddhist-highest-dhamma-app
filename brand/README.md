@@ -1,6 +1,6 @@
 # Brands
 
-Each app built from this code has a brand: a folder `brand/<app-id>/` whose `brand.json` holds its name, look, languages and feature switches. This repo holds `webuddhist/` (today's values) and `template/` (neutral placeholders that each community app copies). A community app keeps its own `brand/<app-id>/` in its fork.
+Each app built from this code has a brand: a folder `brand/<app-id>/` whose `brand.json` holds its name, look, languages and feature switches. This repo holds `highest-dhamma/` (this app), `webuddhist/` (WeBuddhist's values) and `template/` (neutral placeholders that each community app copies). A community app keeps its own `brand/<app-id>/` in its fork.
 
 ## Picking a brand
 Pass the brand file to any `flutter run`, `build` or `test` command:

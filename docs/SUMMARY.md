@@ -9,7 +9,7 @@ implementation (paths/APIs may be gone); *proposal* = not implemented yet.
 | Doc | Purpose | Status |
 | --- | --- | --- |
 | [README.md](../README.md) | Setup, flavors, env keys, structure, CI | current |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | Automatic versioning rules | current |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Branches, pulling updates from WeBuddhist, how WeBuddhist versions and releases | current |
 | [AGENTS.md](../AGENTS.md) | Rules for AI coding tools | current |
 | [docs/README.md](./README.md) | Documentation hub | current |
 | [docs/SUMMARY.md](./SUMMARY.md) | This index | current |
