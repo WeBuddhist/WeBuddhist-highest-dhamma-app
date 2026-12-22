@@ -6,6 +6,8 @@ name: ✅ CI
 on:
   pull_request:
     branches: [ develop, main ]
+    # Skipped only when every changed file matches.
+    paths-ignore: [ '**/*.md', 'docs/**' ]
 
 permissions:
   contents: read
