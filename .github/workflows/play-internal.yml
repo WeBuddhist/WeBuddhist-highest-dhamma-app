@@ -1,9 +1,9 @@
 name: 🧪 Android internal test (Highest Dhamma)
 
-# Builds Highest Dhamma (com.webuddhist.highestdhamma) as a signed app bundle
-# and, when asked, uploads it to Google Play's internal testing track.
-# Started by hand only: Actions > this workflow > Run workflow. GitHub shows
-# that button once this file is on the default branch (main).
+# Every push to main (merging develop into main) builds Highest Dhamma
+# (com.webuddhist.highestdhamma) as a signed app bundle and uploads it to Google
+# Play's internal testing track. It can also be started by hand: Actions > this
+# workflow > Run workflow, once this file is on the default branch (main).
 #
 # What to set up first: docs/implementation/PLAY_INTERNAL_TESTING.md
 #
@@ -11,17 +11,16 @@ name: 🧪 Android internal test (Highest Dhamma)
 # and Google Play rejects a number it has already seen.
 
 on:
+  push:
+    branches: [ main ]
+    # Skipped only when every changed file matches.
+    paths-ignore: [ '**/*.md', 'docs/**' ]
   workflow_dispatch:
     inputs:
       upload:
         description: Upload to Google Play (off = only build the file)
         type: boolean
-        default: false
-      release_status:
-        description: draft = you press "roll out" in Play Console; completed = testers get it at once
-        type: choice
-        options: [ draft, completed ]
-        default: draft
+        default: true
 
 concurrency:
   group: play-internal
@@ -33,10 +32,11 @@ permissions:
 env:
   BRAND_FILE: brand/highest-dhamma/brand.json
   PACKAGE_NAME: com.webuddhist.highestdhamma
+  UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
 
 jobs:
   android:
-    name: Build${{ inputs.upload && ' & upload' || '' }}
+    name: Build & upload
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -51,7 +51,6 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          UPLOAD: ${{ inputs.upload }}
         run: |
           set -euo pipefail
           failed=0
@@ -134,12 +133,16 @@ jobs:
           retention-days: 7
 
       - name: 🚀 Upload to the internal testing track
-        if: ${{ inputs.upload }}
+        if: ${{ env.UPLOAD == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: build/app/outputs/bundle/prodRelease/*.aab
           track: internal
-          status: ${{ inputs.release_status }}
+          # Google Play takes only "draft" from the API until the app is first
+          # published; someone then rolls the release out in Play Console. After
+          # that, set the repository variable PLAY_RELEASE_STATUS to "completed"
+          # and testers get each version with no further step.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
           mappingFile: build/app/outputs/mapping/prodRelease/mapping.txt

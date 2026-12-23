@@ -1,8 +1,10 @@
 # Android internal test on Google Play
 
 How a Highest Dhamma test version reaches testers. The job is
-`.github/workflows/play-internal.yml`: started by hand, it builds
-`com.webuddhist.highestdhamma` against the testing server.
+`.github/workflows/play-internal.yml`: on every push to `main`, it builds
+`com.webuddhist.highestdhamma` against the testing server and uploads it to the
+internal testing track. Changes to docs alone don't start it. It can also be
+started by hand from the Actions tab.
 
 ## Set up once
 
@@ -29,18 +31,20 @@ GitHub Actions secrets (Settings > Secrets and variables > Actions):
 | `STAGING_LIBRARY_API_KEY`, `STAGING_LIBRARY_CHANTS_TAG_ID` | Same values as `LIBRARY_API_KEY` and `LIBRARY_CHANTS_TAG_ID` in `.env.staging` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | The service account's JSON key; only needed to upload |
 
-## First version
+## Releasing a version
 
-Run the workflow with upload off, download the `.aab` from the run, and add it
-in Play Console under Internal testing. Then copy the SHA-1 of Play's **app
-signing key** from Play Console into the Firebase Android app: Google signs what
-testers install with that key, and Google sign-in fails without it.
+1. Merge `develop` into `main`. The job builds and uploads.
+2. While Play Console still calls the app a draft, the upload arrives as a draft
+   release: open Internal testing there and roll it out. After the app's first
+   full publication, set the repository variable `PLAY_RELEASE_STATUS` to
+   `completed`, and testers get each version with no further step.
 
-## Later versions
+If Google answers "Package not found" on the very first upload, add that one
+`.aab` by hand from the run's files; later ones go through the job.
 
-Run the workflow with upload on. While Play Console still calls the app a draft,
-it accepts only `draft` releases from the job, so roll them out there by hand.
-After the app's first full publication, `completed` works.
+After the first upload, copy the SHA-1 of Play's **app signing key** from Play
+Console into the Firebase Android app: Google signs what testers install with
+that key, and Google sign-in fails without it.
 
 The repository is public, so anyone signed in to GitHub can download the bundle
 for the 7 days it is kept. It holds the same keys as any installed copy.
