@@ -1,0 +1,143 @@
+name: 🧪 Android internal test (Highest Dhamma)
+
+# Builds Highest Dhamma (com.webuddhist.highestdhamma) as a signed app bundle
+# and, when asked, uploads it to Google Play's internal testing track.
+# Started by hand only: Actions > this workflow > Run workflow. GitHub shows
+# that button once this file is on the default branch (main).
+#
+# What to set up first: docs/implementation/PLAY_INTERNAL_TESTING.md
+#
+# Keep this file name: the build number is this workflow's run counter, and
+# Google Play rejects a number it has already seen.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to Google Play (off = only build the file)
+        type: boolean
+        default: false
+      release_status:
+        description: draft = you press "roll out" in Play Console; completed = testers get it at once
+        type: choice
+        options: [ draft, completed ]
+        default: draft
+
+concurrency:
+  group: play-internal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BRAND_FILE: brand/highest-dhamma/brand.json
+  PACKAGE_NAME: com.webuddhist.highestdhamma
+
+jobs:
+  android:
+    name: Build${{ inputs.upload && ' & upload' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+
+      # Fail in seconds, not after a full build.
+      - name: ✅ Check the setup
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          set -euo pipefail
+          failed=0
+          problem() { echo "::error::$*"; failed=1; }
+
+          [ -n "$KEYSTORE" ]          || problem "Secret ANDROID_KEYSTORE_BASE64 is not set."
+          [ -n "$KEYSTORE_PASSWORD" ] || problem "Secret ANDROID_KEYSTORE_PASSWORD is not set."
+          [ -n "$KEY_ALIAS" ]         || problem "Secret ANDROID_KEY_ALIAS is not set."
+          [ -n "$KEY_PASSWORD" ]      || problem "Secret ANDROID_KEY_PASSWORD is not set."
+          if [ "$UPLOAD" = "true" ] && [ -z "$PLAY_JSON" ]; then
+            problem "Secret PLAY_SERVICE_ACCOUNT_JSON is not set; run again with upload off to only build."
+          fi
+
+          brand_package="$(jq -r .BRAND_PACKAGE_NAME "$BRAND_FILE")"
+          [ "$brand_package" = "$PACKAGE_NAME" ] ||
+            problem "$BRAND_FILE says $brand_package, this workflow says $PACKAGE_NAME."
+
+          jq -e --arg p "$PACKAGE_NAME" \
+            'any(.client[]; .client_info.android_client_info.package_name == $p)' \
+            android/app/src/prod/google-services.json > /dev/null ||
+            problem "android/app/src/prod/google-services.json has no entry for $PACKAGE_NAME."
+          exit "$failed"
+
+      - name: ☕ Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 🐘 Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      # Analytics keys are left out on purpose, so they stay off.
+      - name: 📝 Create .env file (testing server)
+        env:
+          STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
+          STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
+        run: bash ci/scripts/create_env_files.sh staging
+
+      - name: 🔐 Decode the upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          # build.gradle.kts treats a non-blank CM_KEYSTORE_PATH as "CI mode".
+          echo "CM_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: 📦 flutter pub get
+        run: flutter pub get
+
+      - name: 🏗️ Build the app bundle
+        env:
+          CM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS:         ${{ secrets.ANDROID_KEY_ALIAS }}
+          CM_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUILD_NUMBER:         ${{ github.run_number }}
+        run: |
+          flutter build appbundle --release \
+            --flavor prod -t lib/main_staging.dart \
+            --build-number "$BUILD_NUMBER" \
+            --dart-define-from-file="$BRAND_FILE"
+
+      - name: ⬆️ Keep the app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: highest-dhamma-android-${{ github.run_number }}
+          path: |
+            build/app/outputs/bundle/prodRelease/*.aab
+            build/app/outputs/mapping/prodRelease/mapping.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: 🚀 Upload to the internal testing track
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: build/app/outputs/bundle/prodRelease/*.aab
+          track: internal
+          status: ${{ inputs.release_status }}
+          mappingFile: build/app/outputs/mapping/prodRelease/mapping.txt
