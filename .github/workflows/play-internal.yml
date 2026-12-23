@@ -7,8 +7,8 @@ name: 🧪 Android internal test (Highest Dhamma)
 #
 # What to set up first: docs/implementation/PLAY_INTERNAL_TESTING.md
 #
-# Keep this file name: the build number is this workflow's run counter, and
-# Google Play rejects a number it has already seen.
+# Keep this file name: the build number is this workflow's run counter plus 100,
+# and Google Play rejects a number it has already seen.
 
 on:
   workflow_dispatch:
@@ -114,8 +114,10 @@ jobs:
           CM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           CM_KEY_ALIAS:         ${{ secrets.ANDROID_KEY_ALIAS }}
           CM_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
-          BUILD_NUMBER:         ${{ github.run_number }}
+          RUN_NUMBER:           ${{ github.run_number }}
         run: |
+          # 1 to 100 are left for versions built and uploaded by hand.
+          BUILD_NUMBER=$(( RUN_NUMBER + 100 ))
           flutter build appbundle --release \
             --flavor prod -t lib/main_staging.dart \
             --build-number "$BUILD_NUMBER" \
