@@ -40,6 +40,9 @@ env:
 jobs:
   ios:
     name: iOS • ${{ inputs.server }}
+    # Publishes WeBuddhist (org.pecha.app), so it runs only in the mother app,
+    # whatever calls it.
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' }}
     runs-on: macos-15
     environment: ${{ inputs.environment }}
     timeout-minutes: 75

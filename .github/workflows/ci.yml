@@ -6,6 +6,8 @@ name: ✅ CI
 on:
   pull_request:
     branches: [ develop, main ]
+    # Skipped only when every changed file matches.
+    paths-ignore: [ '**/*.md', 'docs/**' ]
 
 permissions:
   contents: read
@@ -56,3 +58,4 @@ jobs:
         run: |
           flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
           flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
+          flutter test --dart-define-from-file=brand/highest-dhamma/brand.json test/core/brand/

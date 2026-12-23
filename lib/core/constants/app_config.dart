@@ -6,15 +6,14 @@ class AppConfig {
   static const String appName = 'WeBuddhist';
   static const String appPackageName = 'org.pecha.app';
   
-  /// Airbridge tracking link that handles attribution and deep linking
-  /// Automatically redirects to the appropriate app store (iOS/Android)
-  static const String airbridgeTrackingLink = 'https://join.webuddhist.com/get-app';
-  
-  // Direct store URLs (kept for reference, use airbridgeTrackingLink for sharing)
-  static const String appStoreUrl =
-      'https://apps.apple.com/app/webuddhist/id6745810914';
-  static const String playStoreUrl =
-      'https://play.google.com/store/apps/details?id=org.pecha.app';
+  /// The link people share to get the app; empty until there is one.
+  /// WeBuddhist's is an Airbridge tracking link that handles attribution and
+  /// opens the right app store.
+  static const String airbridgeTrackingLink = Brand.shareUrl;
+
+  // Direct store URLs, empty until the app is listed there.
+  static const String appStoreUrl = Brand.appStoreUrl;
+  static const String playStoreUrl = Brand.playStoreUrl;
 
   // Font configuration
   static const String englishSystemFont = Brand.fontUi;

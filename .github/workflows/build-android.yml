@@ -29,6 +29,9 @@ env:
 jobs:
   android:
     name: Android • ${{ inputs.server }}
+    # Publishes WeBuddhist (org.pecha.app), so it runs only in the mother app,
+    # whatever calls it.
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 40

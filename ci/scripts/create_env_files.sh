@@ -121,9 +121,9 @@ fi
   # PostHog stays off while the key is empty.
   echo "POSTHOG_API_KEY=$(secret POSTHOG_API_KEY)"
   echo "POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}"
-  # Clarity project id is a public identifier, not a secret. Sessions carry an
-  # `environment` tag, so one project serves every server.
-  echo "CLARITY_PROJECT_ID=${CLARITY_PROJECT_ID-yn5na4zbuc}"
+  # Clarity project id is a public identifier, not a secret. Empty (off) until
+  # this app has a project of its own: WeBuddhist's must not get its sessions.
+  echo "CLARITY_PROJECT_ID=${CLARITY_PROJECT_ID:-}"
   echo "CLARITY_ENABLED=$(secret CLARITY_ENABLED)"
   # Venue search; it is hidden while the key is empty.
   echo "LOCATIONIQ_TOKEN=${LOCATIONIQ_TOKEN:-}"

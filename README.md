@@ -22,9 +22,12 @@ backend then shows only the spaces linked to that ID. The ID has to be
 registered in the backend first. Accounts are shared: a member's WeBuddhist
 sign-in works here too.
 
-**Still WeBuddhist's:** iOS builds don't read the brand file, so they carry
-WeBuddhist's name and bundle ID. Some messages, share links and legal pages also
-still say WeBuddhist.
+**On iOS**, Xcode can't read the brand file, so the name and bundle ID come from
+`ios/Flutter/Brand.xcconfig`. After changing either in `brand.json`, run
+`dart run tool/brand.dart ios highest-dhamma` and commit the result.
+
+**Still WeBuddhist's:** the Firebase files, the iOS icon, and the wording of some
+messages, share links and legal pages.
 
 The rest of this README covers the shared code, and "WeBuddhist" in it means the
 original app. The Dart package is `flutter_pecha`.
@@ -95,7 +98,10 @@ cp .env.example .env.dev
 cp .env.example .env.staging
 cp .env.example .env.prod
 ```
-Edit each file with the values for that environment. Keys read by the app
+Edit each file with the values for that environment. For testing, WeBuddhist's
+values work as they are;
+[Separating from WeBuddhist](docs/implementation/SEPARATING_FROM_WEBUDDHIST.md)
+says which ones this app needs of its own. Keys read by the app
 (see `lib/env.dart` and `lib/features/auth/application/config_service.dart`):
 
 | Variable | Required | Description |
@@ -103,9 +109,8 @@ Edit each file with the values for that environment. Keys read by the app
 | `BASE_API_URL` | yes | WeBuddhist backend base URL |
 | `ENVIRONMENT` | yes | `development` / `staging` / `production` |
 | `LIBRARY_API_URL` | no | Library (texts) API; defaults to `https://library.webuddhist.com` |
+| `LIBRARY_API_KEY` | yes | Key for the library; without it, texts and chants don't load |
 | `LIBRARY_CHANTS_TAG_ID` | yes for chants | Library tag that marks chants |
-| `AUTH0_SCHEME` | yes | Auth0 callback scheme (`org.pecha.app`, `.dev`, `.staging`) |
-| `AUTH0_DOMAIN` / `AUTH0_CLIENT_ID` / `AUTH0_AUDIENCE` | no | Fallbacks; normally fetched from the backend `/props` endpoint |
 | `LOCATIONIQ_TOKEN` | no | Event venue search; empty hides the search box |
 
 > The `.env.*` files are bundled into the app as assets and can be extracted
@@ -165,7 +170,7 @@ flutter run --flavor prod -t lib/main_staging.dart \
 In VS Code, pick **Highest Dhamma (testing server)**. To check the brand and
 your computer's setup, run `dart run tool/brand.dart doctor highest-dhamma`.
 
-Android builds also need a Firebase app for `org.webuddhist.highestdhamma`, with
+Android builds also need a Firebase app for `com.webuddhist.highestdhamma`, with
 its config saved as `android/app/src/prod/google-services.json`. The file here
 now is WeBuddhist's, so Android doesn't build with this brand yet.
 
@@ -396,9 +401,10 @@ and [`lib/core/config/router/README.md`](lib/core/config/router/README.md).
 
 ## 🚚 CI/CD (GitHub Actions)
 
-**This repo runs tests only.** The release and Tolgee sync workflows below run
-only in WeBuddhist's repo, because they publish WeBuddhist's app. Highest Dhamma
-needs its own store listings and release workflow before it can ship.
+**This repo runs checks on pull requests only.** Changes to docs alone skip
+them. The release and store build workflows below run only in WeBuddhist's repo,
+because they publish WeBuddhist's app; they stay here as the base for this app's
+own release. Highest Dhamma needs its own store listings and release workflow before it can ship.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
@@ -406,11 +412,11 @@ needs its own store listings and release workflow before it can ship.
 | `release-prod.yml` | push to `main` | Bumps the version (committed to `main`), builds `org.pecha.app` against the **testing** server, uploads to TestFlight + Play internal |
 | `release-prod.yml` | push a `vX.Y.Z` tag | Builds against the **prod** server, submits for App Store review (auto-release), Play production at 100%, GitHub Release. See [CONTRIBUTING.md](CONTRIBUTING.md) |
 | `build-android.yml` / `build-ios.yml` | called by `release-prod.yml` | Signed `org.pecha.app` build for one server; `.env.<server>` written by `ci/scripts/create_env_files.sh` (URLs in the script, keys from secrets) |
-| `tolgee-sync.yml` | weekly / manual | Syncs ARB ↔ Tolgee and opens a PR |
-| `code-review.yml` | PRs, PR comments, pushes to `main` | Automated code review (Amchi) |
+| `web-preview.yml` | PR into `develop` / `main` | Builds the web app, without deploying it |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and versions. `codemagic.yaml` is a legacy config and is
-not the active pipeline.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and versions. WeBuddhist's Amchi
+review, Tolgee sync and Codemagic files were removed here on purpose: if pulling
+its updates brings them back, delete them again.
 
 ## 📚 Further documentation
 
