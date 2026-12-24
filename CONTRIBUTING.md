@@ -43,9 +43,11 @@ CI bumps the app version from your **commit messages** / **branch names**:
 
 **No convention → patch.** That's the only rule you need.
 
-The first version is `1.0.0`, from `pubspec.yaml`, and stays that until the first
-release tag. After that, the next version is counted from the last tag. When
-pulling WeBuddhist's updates, keep our `version:` line in `pubspec.yaml`.
+While the app is in early development, every test build is `0.1.0`, from
+`pubspec.yaml`; only the build number goes up. When the app is ready for its first
+public release, set `version: 1.0.0+1` there by pull request to `develop`. After
+the first release tag, the next version is counted from the last tag. When pulling
+WeBuddhist's updates, keep our `version:` line in `pubspec.yaml`.
 
 ### How a change reaches users
 
