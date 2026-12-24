@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_router.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
 import 'package:flutter_pecha/features/notifications/data/services/notification_service.dart';
 import 'package:flutter_pecha/features/push_notifications/presentation/push_message_navigator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,26 @@ bool Function(BrandFeature) _allBut(BrandFeature off) =>
     (feature) => feature != off;
 
 void main() {
+  test('the app takes links with its own scheme and the shared one', () {
+    expect(Brand.linkScheme, Brand.id);
+    for (final scheme in [Brand.id, 'webuddhist', 'WeBuddhist']) {
+      expect(
+        DeepLinkRouter.isAirbridgeLink(Uri.parse('$scheme://events/e1')),
+        isTrue,
+        reason: scheme,
+      );
+      expect(
+        SpaceEntryLink.fromUri(Uri.parse('$scheme://events/e1?space=s1')),
+        isNotNull,
+        reason: scheme,
+      );
+    }
+    expect(
+      DeepLinkRouter.isAirbridgeLink(Uri.parse('another-app://events/e1')),
+      isFalse,
+    );
+  });
+
   const links = {
     'https://webuddhist.com/open/series/s1': BrandFeature.plans,
     'https://webuddhist.com/open/plan/p1': BrandFeature.plans,

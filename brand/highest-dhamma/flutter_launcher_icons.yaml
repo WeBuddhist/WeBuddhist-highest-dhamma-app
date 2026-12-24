@@ -1,13 +1,16 @@
-# Placeholder app icon for a new brand: replace both images in icon/, then run
+# Placeholder app icon, the app's first letter as on the sign-in screen. When
+# there is a logo, replace both images in icon/, then run
 #   dart run flutter_launcher_icons -f brand/<app>/flutter_launcher_icons.yaml
+# and undo the line it changes in ios/Runner.xcodeproj/project.pbxproj.
 flutter_launcher_icons:
   android: "launcher_icon"
-  ios: false
+  ios: true
+  remove_alpha_ios: true
   macos:
     generate: false
   web:
-    generate: false
+    generate: true
   image_path: "brand/highest-dhamma/icon/app_icon.png"
   adaptive_icon_foreground: "brand/highest-dhamma/icon/app_icon_foreground.png"
-  adaptive_icon_background: "#E0E0E0"
+  adaptive_icon_background: "#4A6FA5"
   min_sdk_android: 21

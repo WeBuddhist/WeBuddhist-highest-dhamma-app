@@ -549,6 +549,8 @@ void main() {
           File('${root.path}/ios/Flutter/Brand.xcconfig').readAsLinesSync();
       expect(lines, contains('BRAND_BUNDLE_ID=org.lotus.app'));
       expect(lines, contains('BRAND_APP_NAME=Lotus Path'));
+      expect(lines, contains('BRAND_LINK_SCHEME=lotus'));
+      expect(lines, contains('BRAND_FIREBASE_REPORTING=NO'));
     });
 
     test('refuses values Xcode or Apple would misread', () {
@@ -591,6 +593,7 @@ void main() {
         final String text = file.readAsStringSync();
         expect(text, isNot(contains('org.pecha.app')), reason: file.path);
         expect(text, isNot(contains('WeBuddhist')), reason: file.path);
+        expect(text, isNot(contains('<string>webuddhist<')), reason: file.path);
       }
     });
   });

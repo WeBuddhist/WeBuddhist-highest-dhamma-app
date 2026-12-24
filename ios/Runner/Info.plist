@@ -48,15 +48,21 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>webuddhist</string>
+			<string>$(BRAND_LINK_SCHEME)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>webuddhist</string>
+				<string>$(BRAND_LINK_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>BRAND_LINK_SCHEME</key>
+	<string>$(BRAND_LINK_SCHEME)</string>
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<string>$(BRAND_FIREBASE_REPORTING)</string>
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<string>$(BRAND_FIREBASE_REPORTING)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

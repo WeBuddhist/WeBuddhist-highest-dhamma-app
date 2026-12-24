@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +36,7 @@ class SpaceEntryLink {
 
   /// Reads [uri], or returns null when it is not a space entry link.
   static SpaceEntryLink? fromUri(Uri uri) {
-    if (uri.scheme.toLowerCase() != 'webuddhist' ||
+    if (!Brand.isAppLinkScheme(uri.scheme) ||
         uri.host.toLowerCase() != 'events') {
       return null;
     }

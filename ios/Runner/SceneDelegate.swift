@@ -45,7 +45,8 @@ class SceneDelegate: FlutterSceneDelegate {
   private func isAirbridgeLink(_ url: URL) -> Bool {
     let scheme = url.scheme?.lowercased() ?? ""
     let host = url.host?.lowercased() ?? ""
-    return scheme == "webuddhist"
+    let brandScheme = Bundle.main.object(forInfoDictionaryKey: "BRAND_LINK_SCHEME") as? String
+    return scheme == brandScheme
       || host == "join.webuddhist.com"
       || host.hasSuffix(".airbridge.io")
       || host.hasSuffix(".abr.ge")
