@@ -35,9 +35,8 @@ Everything in these files ships inside the app and can be read from it.
 
 ## Secrets for a release pipeline
 
-Android internal tests have one: [PLAY_INTERNAL_TESTING.md](PLAY_INTERNAL_TESTING.md).
-There is none for releases yet: this repo's copies of the release workflows run
-only in WeBuddhist's repo. A full one needs these GitHub Actions secrets:
+Android has one: [ANDROID_RELEASES.md](ANDROID_RELEASES.md). iPhone has none yet:
+this repo's copies of WeBuddhist's workflows run only in its repo. The full set:
 
 | Secret | Use WeBuddhist's? |
 | --- | --- |

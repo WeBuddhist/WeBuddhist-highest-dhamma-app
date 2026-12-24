@@ -1,0 +1,371 @@
+name: 🤖 Android release (Highest Dhamma)
+
+# One app (com.webuddhist.highestdhamma), two ways out, as in WeBuddhist's
+# release-prod.yml:
+#
+#   push to main      -> TESTING server -> Play internal testing track
+#   push tag vX.Y.Z   -> PROD server    -> Play production + GitHub Release
+#
+# The tag is pushed by hand once the testing build passes. It must be an
+# annotated tag on the commit CI built for testing; its message becomes the
+# "What's new" text in Google Play. See CONTRIBUTING.md.
+#
+# What to set up first: docs/implementation/ANDROID_RELEASES.md
+#
+# Keep this file name: the build number is this workflow's run counter plus 100,
+# shared by testing builds and releases. Google Play rejects a number it has
+# already seen, and a renamed file starts its counter again at 1.
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
+    # Skipped only when every changed file matches; never applies to tags.
+    paths-ignore: [ '**/*.md', 'docs/**' ]
+  workflow_dispatch:   # run on main: rebuild the testing build
+    inputs:
+      upload:
+        description: Upload to Google Play (off = only build the file)
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false   # never cancel a release mid-flight
+
+permissions:
+  contents: read
+
+env:
+  BRAND_FILE: brand/highest-dhamma/brand.json
+  PACKAGE_NAME: com.webuddhist.highestdhamma
+  UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
+
+jobs:
+  prepare:
+    name: 🔖 Prepare
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the version commit on main
+    outputs:
+      mode:          ${{ steps.mode.outputs.mode }}
+      server:        ${{ steps.mode.outputs.server }}
+      play_track:    ${{ steps.mode.outputs.play_track }}
+      ref:           ${{ steps.testing.outputs.ref || steps.release.outputs.ref }}
+      version_name:  ${{ steps.testing.outputs.version_name || steps.release.outputs.version_name }}
+      release_notes: ${{ steps.release.outputs.release_notes }}
+      build_number:  ${{ steps.build_number.outputs.build_number }}
+    steps:
+      - name: 📂 Checkout (full history + tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🧭 Testing build or release?
+        id: mode
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            {
+              echo "mode=release"
+              echo "server=prod"
+              echo "play_track=production"
+            } >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "mode=testing"
+              echo "server=staging"
+              echo "play_track=internal"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      # Fail in seconds, before the version changes and not after a full build.
+      - name: ✅ Check the setup
+        env:
+          MODE:              ${{ steps.mode.outputs.mode }}
+          KEYSTORE:          ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS:         ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_JSON:         ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          failed=0
+          problem() { echo "::error::$*"; failed=1; }
+
+          [ -n "$KEYSTORE" ]          || problem "Secret ANDROID_KEYSTORE_BASE64 is not set."
+          [ -n "$KEYSTORE_PASSWORD" ] || problem "Secret ANDROID_KEYSTORE_PASSWORD is not set."
+          [ -n "$KEY_ALIAS" ]         || problem "Secret ANDROID_KEY_ALIAS is not set."
+          [ -n "$KEY_PASSWORD" ]      || problem "Secret ANDROID_KEY_PASSWORD is not set."
+          if [ "$UPLOAD" = "true" ] && [ -z "$PLAY_JSON" ]; then
+            problem "Secret PLAY_SERVICE_ACCOUNT_JSON is not set; run again with upload off to only build."
+          fi
+
+          brand_package="$(jq -r .BRAND_PACKAGE_NAME "$BRAND_FILE")"
+          [ "$brand_package" = "$PACKAGE_NAME" ] ||
+            problem "$BRAND_FILE says $brand_package, this workflow says $PACKAGE_NAME."
+
+          jq -e --arg p "$PACKAGE_NAME" \
+            'any(.client[]; .client_info.android_client_info.package_name == $p)' \
+            android/app/src/prod/google-services.json > /dev/null ||
+            problem "android/app/src/prod/google-services.json has no entry for $PACKAGE_NAME."
+
+          # The backend answers 400 to an app ID it doesn't know, and then
+          # nothing loads. Never ship that to the public.
+          app_id="$(jq -r .BRAND_ID "$BRAND_FILE")"
+          api="https://test.api.webuddhist.com"
+          [ "$MODE" = "release" ] && api="https://api.webuddhist.com"
+          code="$(curl -s -o /dev/null -m 30 -w '%{http_code}' \
+            -H "X-Application: $app_id" "$api/api/v1/languages" || true)"
+          if [ "$code" = "400" ]; then
+            message="$api doesn't know the app ID '$app_id'; a WeBuddhist super admin must register it."
+            if [ "$MODE" = "release" ]; then problem "$message"; else echo "::warning::$message"; fi
+          elif [ "$code" != "200" ]; then
+            echo "::warning::Could not check the app ID on $api (answer: $code)."
+          fi
+          exit "$failed"
+
+      # Testing build: bump the version from the commits since the last release
+      # tag and commit it to main. The next job builds exactly that commit, so
+      # it is the one to tag for the release.
+      #
+      # Before the first release there is no tag to count from, so the version
+      # in pubspec.yaml is used as it is: it is the first version.
+      #
+      # A push made with GITHUB_TOKEN does not start another workflow run, so
+      # the bump commit does not trigger this workflow again.
+      - name: 🔢 Bump version and commit (testing build)
+        id: testing
+        if: ${{ steps.mode.outputs.mode == 'testing' }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Retry when someone merges to main while this runs.
+          for attempt in 1 2 3; do
+            git fetch --quiet --tags origin main
+            git reset --quiet --hard origin/main
+            if [ -n "$(git tag -l 'v*')" ]; then
+              GITHUB_OUTPUT=/dev/null bash ci/scripts/bump_version.sh
+            else
+              echo "No release tag yet: keeping the first version from pubspec.yaml."
+            fi
+            version_name="$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*//; s/\+.*$//')"
+
+            if git diff --quiet -- pubspec.yaml; then
+              echo "pubspec.yaml already at $version_name, nothing to commit."
+              break
+            fi
+            git commit --quiet -m "chore(release): bump version to ${version_name}" -- pubspec.yaml
+            if git push --quiet origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Could not push the version bump to main after 3 tries."
+              exit 1
+            fi
+            echo "main moved while bumping; trying again."
+          done
+
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "ref=$(git rev-parse HEAD)"  >> "$GITHUB_OUTPUT"
+
+      # Release: check the tag before spending any build time.
+      - name: ✅ Check the release tag
+        id: release
+        if: ${{ steps.mode.outputs.mode == 'release' }}
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+
+          [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || fail "Tag '$TAG' is not vX.Y.Z."
+          version="${BASH_REMATCH[1]}"
+
+          # actions/checkout stores a pushed tag without its message; fetch the
+          # real tag object.
+          git fetch --quiet --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          [ "$(git cat-file -t "refs/tags/${TAG}")" = "tag" ] ||
+            fail "'$TAG' has no message. Use an annotated tag: git tag -a $TAG <commit> -m \"What's new\""
+
+          sha="$(git rev-list -n1 "$TAG")"
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$sha" origin/main ||
+            fail "$TAG points at ${sha:0:7}, which is not on main."
+
+          pubspec_version="$(git show "${sha}:pubspec.yaml" | grep -E '^version:' | head -n1 | sed -E 's/^version:[[:space:]]*//; s/\+.*$//')"
+          [ "$pubspec_version" = "$version" ] ||
+            fail "$TAG does not match the version at ${sha:0:7} ($pubspec_version). Tag the commit CI built for testing; its run summary shows the exact command."
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            fail "$TAG has already been released."
+          fi
+
+          subject="$(git tag -l --format='%(contents:subject)' "$TAG")"
+          body="$(git tag -l --format='%(contents:body)' "$TAG")"
+          notes="$subject"
+          [ -n "$body" ] && notes="$(printf '%s\n\n%s' "$subject" "$body")"
+          # Google Play allows at most 500 characters of release notes.
+          chars="$(printf '%s' "$notes" | python3 -c 'import sys; print(len(sys.stdin.read()))')"
+          [ "$chars" -le 500 ] || fail "The tag message is $chars characters; Google Play allows 500."
+          [ -n "$subject" ] || fail "The tag message is empty."
+
+          # A random end marker, so no tag message can close the notes early
+          # and add outputs of its own (e.g. a different ref to build).
+          delimiter="RELEASE_NOTES_$(openssl rand -hex 16)"
+          {
+            echo "release_notes<<${delimiter}"
+            printf '%s\n' "$notes"
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
+          echo "version_name=$version" >> "$GITHUB_OUTPUT"
+          echo "ref=$sha"              >> "$GITHUB_OUTPUT"
+
+      # 1 to 100 are left for versions built and uploaded by hand.
+      - name: 🔢 Build number
+        id: build_number
+        run: echo "build_number=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_OUTPUT"
+
+      - name: 🧾 Summary
+        env:
+          MODE:         ${{ steps.mode.outputs.mode }}
+          REF:          ${{ steps.testing.outputs.ref || steps.release.outputs.ref }}
+          VERSION_NAME: ${{ steps.testing.outputs.version_name || steps.release.outputs.version_name }}
+          BUILD_NUMBER: ${{ steps.build_number.outputs.build_number }}
+        run: |
+          {
+            if [ "$MODE" = "testing" ]; then
+              echo "### Testing build $VERSION_NAME ($BUILD_NUMBER), testing server"
+              echo
+              echo "Goes to Google Play's internal testing track. When testing passes, release it with:"
+              echo
+              echo '```'
+              echo "git fetch origin"
+              echo "git tag -a v$VERSION_NAME $REF -m \"What's new in this version\""
+              echo "git push origin v$VERSION_NAME"
+              echo '```'
+            else
+              echo "### Release $VERSION_NAME ($BUILD_NUMBER), prod server"
+              echo
+              echo "Commit \`${REF:0:7}\` goes to Google Play production."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  android:
+    name: Build & upload
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+
+      - name: ☕ Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 🐘 Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      # Analytics keys are left out on purpose, so they stay off.
+      - name: 📝 Create .env file (${{ needs.prepare.outputs.server }} server)
+        env:
+          SERVER:                        ${{ needs.prepare.outputs.server }}
+          LIBRARY_API_KEY:               ${{ secrets.LIBRARY_API_KEY }}
+          LIBRARY_CHANTS_TAG_ID:         ${{ secrets.LIBRARY_CHANTS_TAG_ID }}
+          STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
+          STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
+          LOCATIONIQ_TOKEN:              ${{ secrets.LOCATIONIQ_TOKEN }}
+        run: bash ci/scripts/create_env_files.sh "$SERVER"
+
+      - name: 🔐 Decode the upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          # build.gradle.kts treats a non-blank CM_KEYSTORE_PATH as "CI mode".
+          echo "CM_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: 📦 flutter pub get
+        run: flutter pub get
+
+      - name: 🏗️ Build the app bundle
+        env:
+          CM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS:         ${{ secrets.ANDROID_KEY_ALIAS }}
+          CM_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SERVER:               ${{ needs.prepare.outputs.server }}
+          VERSION_NAME:         ${{ needs.prepare.outputs.version_name }}
+          BUILD_NUMBER:         ${{ needs.prepare.outputs.build_number }}
+        run: |
+          echo "Building $PACKAGE_NAME $VERSION_NAME (+$BUILD_NUMBER) for the $SERVER server"
+          flutter build appbundle --release \
+            --flavor prod -t "lib/main_${SERVER}.dart" \
+            --build-name "$VERSION_NAME" --build-number "$BUILD_NUMBER" \
+            --dart-define-from-file="$BRAND_FILE"
+
+      - name: ⬆️ Keep the app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: highest-dhamma-android-${{ needs.prepare.outputs.build_number }}
+          path: |
+            build/app/outputs/bundle/prodRelease/*.aab
+            build/app/outputs/mapping/prodRelease/mapping.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: 📝 Write Play release notes
+        if: ${{ needs.prepare.outputs.release_notes != '' }}
+        env:
+          RELEASE_NOTES: ${{ needs.prepare.outputs.release_notes }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          printf '%s\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/whatsnew/whatsnew-en-US"
+          echo "WHATSNEW_DIR=$RUNNER_TEMP/whatsnew" >> "$GITHUB_ENV"
+
+      - name: 🚀 Upload to Google Play (${{ needs.prepare.outputs.play_track }})
+        if: ${{ env.UPLOAD == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: build/app/outputs/bundle/prodRelease/*.aab
+          track: ${{ needs.prepare.outputs.play_track }}
+          # Google Play takes only "draft" from the API until the app is first
+          # published; someone then rolls the release out in Play Console. After
+          # that, set the repository variable PLAY_RELEASE_STATUS to "completed":
+          # testers, and on a release tag everyone, get each version directly.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          mappingFile: build/app/outputs/mapping/prodRelease/mapping.txt
+          whatsNewDirectory: ${{ env.WHATSNEW_DIR }}
+
+  github_release:
+    name: 📦 GitHub Release
+    needs: [ prepare, android ]
+    if: ${{ needs.prepare.outputs.mode == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 📝 Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG:      ${{ github.ref_name }}
+          NOTES:    ${{ needs.prepare.outputs.release_notes }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Highest Dhamma $TAG" --notes "$NOTES"
