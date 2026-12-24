@@ -35,8 +35,8 @@ Everything in these files ships inside the app and can be read from it.
 
 ## Secrets for a release pipeline
 
-There isn't one yet: this repo's copies of the release workflows run only in
-WeBuddhist's repo. When there is one, these GitHub Actions secrets are needed:
+Android has one: [ANDROID_RELEASES.md](ANDROID_RELEASES.md). iPhone has none yet:
+this repo's copies of WeBuddhist's workflows run only in its repo. The full set:
 
 | Secret | Use WeBuddhist's? |
 | --- | --- |
