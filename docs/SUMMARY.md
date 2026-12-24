@@ -9,7 +9,7 @@ implementation (paths/APIs may be gone); *proposal* = not implemented yet.
 | Doc | Purpose | Status |
 | --- | --- | --- |
 | [README.md](../README.md) | Setup, flavors, env keys, structure, CI | current |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | Automatic versioning rules | current |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Branches, pulling updates from WeBuddhist, how WeBuddhist versions and releases | current |
 | [AGENTS.md](../AGENTS.md) | Rules for AI coding tools | current |
 | [docs/README.md](./README.md) | Documentation hub | current |
 | [docs/SUMMARY.md](./SUMMARY.md) | This index | current |
@@ -80,6 +80,7 @@ Other docs inside feature folders:
 
 | Doc | Purpose | Status |
 | --- | --- | --- |
+| [SEPARATING_FROM_WEBUDDHIST.md](./implementation/SEPARATING_FROM_WEBUDDHIST.md) | Environment values, secrets and code still tied to WeBuddhist | current |
 | [AIRBRIDGE_SETUP.md](./implementation/AIRBRIDGE_SETUP.md) | Airbridge SDK and native secret injection | current |
 | [BUTTON_CRAWLER_TEST.md](./implementation/BUTTON_CRAWLER_TEST.md) | Button crawler integration test: the guide from issue #1196 (how to run it: `TESTING.md`) | current |
 | [FORCE_UPDATE_MODAL.md](./implementation/FORCE_UPDATE_MODAL.md) | Blocking `upgrader` update dialog | current |

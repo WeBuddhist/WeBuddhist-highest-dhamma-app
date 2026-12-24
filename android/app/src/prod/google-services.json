@@ -124,6 +124,42 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:551646315172:android:c5f8bdf433bb3eb67adc31",
+        "android_client_info": {
+          "package_name": "com.webuddhist.highestdhamma"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "551646315172-kfkbg97ojbn7nus3gi2sju0jocnph2mu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRo5ms8zEQ4qyQlZfyBH3OOe9ajkuDiuA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "551646315172-bs4d0b9rejjo5t4e43i7jjjfso22drf7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "551646315172-gqk6dkovt3loao84lhertpoflqkn94d0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "org.pecha.app"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

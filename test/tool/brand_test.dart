@@ -529,6 +529,75 @@ void main() {
     );
   });
 
+  group('ios', () {
+    const Map<String, Object?> lotus = <String, Object?>{
+      'BRAND_PACKAGE_NAME': 'org.lotus.app',
+      'BRAND_APP_NAME': 'Lotus Path',
+    };
+
+    test('writes the name and bundle ID Xcode reads', () {
+      final Directory root = _copyRepo();
+      addTearDown(() => root.deleteSync(recursive: true));
+      createBrand(
+        root,
+        appId: 'lotus',
+        name: 'Lotus Path',
+        packageName: 'org.lotus.app',
+      );
+      writeIosBrand(root, 'lotus');
+      final List<String> lines =
+          File('${root.path}/ios/Flutter/Brand.xcconfig').readAsLinesSync();
+      expect(lines, contains('BRAND_BUNDLE_ID=org.lotus.app'));
+      expect(lines, contains('BRAND_APP_NAME=Lotus Path'));
+      expect(lines, contains('BRAND_LINK_SCHEME=lotus'));
+      expect(lines, contains('BRAND_FIREBASE_REPORTING=NO'));
+    });
+
+    test('refuses values Xcode or Apple would misread', () {
+      for (final Map<String, Object?> wrong in <Map<String, Object?>>[
+        <String, Object?>{'BRAND_PACKAGE_NAME': 'org.lotus_path.app'},
+        <String, Object?>{'BRAND_APP_NAME': 'Lotus // Path'},
+        <String, Object?>{'BRAND_APP_NAME': r'Lotus $(HOME)'},
+        <String, Object?>{'BRAND_APP_NAME': ''},
+      ]) {
+        expect(
+          () =>
+              iosBrandSettings('lotus', <String, Object?>{...lotus, ...wrong}),
+          throwsA(isA<BrandException>()),
+          reason: '$wrong',
+        );
+      }
+    });
+
+    test('the committed file matches the brand it names', () {
+      final String text = File('ios/Flutter/Brand.xcconfig').readAsStringSync();
+      final String appId =
+          RegExp('brand/([a-z0-9-]+)/brand.json').firstMatch(text)!.group(1)!;
+      final Map<String, Object?> values =
+          jsonDecode(File('brand/$appId/brand.json').readAsStringSync())
+              as Map<String, Object?>;
+      expect(text, iosBrandSettings(appId, values));
+    });
+
+    test('the Xcode project takes its name and IDs only from the brand', () {
+      final Iterable<File> files = <File>[
+        File('ios/Runner.xcodeproj/project.pbxproj'),
+        File('ios/Runner/Info.plist'),
+        ...Directory('ios/Flutter').listSync().whereType<File>().where(
+          (File f) =>
+              RegExp(r'(dev|staging|prod)-\w+\.xcconfig$').hasMatch(f.path),
+        ),
+      ];
+      expect(files, hasLength(8));
+      for (final File file in files) {
+        final String text = file.readAsStringSync();
+        expect(text, isNot(contains('org.pecha.app')), reason: file.path);
+        expect(text, isNot(contains('WeBuddhist')), reason: file.path);
+        expect(text, isNot(contains('<string>webuddhist<')), reason: file.path);
+      }
+    });
+  });
+
   test('knows every language WeBuddhist offers', () {
     final String languages =
         (jsonDecode(File('brand/webuddhist/brand.json').readAsStringSync())

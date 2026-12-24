@@ -1,11 +1,11 @@
 {
-    "name": "WeBuddhist (preview)",
-    "short_name": "WeBuddhist",
+    "name": "Highest Dhamma (preview)",
+    "short_name": "Highest Dhamma",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#FFFFFF",
-    "description": "WeBuddhist app preview for team testing",
+    "description": "Highest Dhamma app preview for team testing",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

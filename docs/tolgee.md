@@ -214,7 +214,7 @@ Network sync commands need a write-capable project API key. Never put it in
      `$env:TOLGEE_SYNC_API_KEY = 'tgpak_...'`
    - **CI:** GitHub repository secret named exactly `TOLGEE_SYNC_API_KEY`
      (Settings → Secrets and variables → Actions), used by
-     [`.github/workflows/tolgee-sync.yml`](../.github/workflows/tolgee-sync.yml)
+     `tolgee-sync.yml` in WeBuddhist's repo
 5. **Rotate after use / if exposed.** If the key was pasted into chat, logged,
    committed, or shared, revoke/rotate it in the same Project API Keys UI, then
    update the GitHub secret and any open local shells. Prefer keeping the
@@ -230,6 +230,9 @@ key (`tgpak_...`), not a personal access token.
 
 ### Manual vs automatic sync
 
+**In this repo there is no automatic sync.** The workflow described here runs in
+WeBuddhist's repo, and its translations arrive when we pull WeBuddhist's updates.
+
 Both paths call the same Dart tool. **Keep both.**
 
 | | Manual (local) | Automatic (CI) |
@@ -241,7 +244,7 @@ Both paths call the same Dart tool. **Keep both.**
 
 **When automatic sync runs**
 
-- **Schedule:** every Friday at **1:15 PM IST** (`cron: "45 7 * * 5"` = 07:45 UTC in [`.github/workflows/tolgee-sync.yml`](../.github/workflows/tolgee-sync.yml)). GitHub can start scheduled jobs late, sometimes by hours. The schedule is read from `main`, so a change to it applies only once it is released.
+- **Schedule:** every Friday at **1:15 PM IST** (`cron: "45 7 * * 5"` = 07:45 UTC in WeBuddhist's `tolgee-sync.yml`). GitHub can start scheduled jobs late, sometimes by hours. The schedule is read from `main`, so a change to it applies only once it is released.
 - **Manual:** Actions → **Tolgee Sync** → **Run workflow** (`workflow_dispatch`).
 - Sync does **not** run on every PR. PR CI only runs offline `dart run tool/tolgee_sync.dart doctor` (no push/pull, no write key).
 

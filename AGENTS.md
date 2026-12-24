@@ -3,11 +3,11 @@
 Rules for AI coding tools in this repo.
 
 ## What this repo is
-The WeBuddhist app, in Flutter, and the mother app for community apps. A community app is a copy of this repo for one community, with its own name, look and features, and it pulls changes from `develop`.
+Highest Dhamma, the app for the Bodhipakkhiya Dhamma Foundation community, in Flutter. It is a community app: a fork of the mother app, [WeBuddhist-app](https://github.com/WeBuddhist/WeBuddhist-app), with its own name, look and features, and it pulls changes from the mother app's `develop` ([how](CONTRIBUTING.md#pulling-updates-from-webuddhist)). Its brand is `brand/highest-dhamma/`. It uses WeBuddhist's backend for accounts and community data, and WeBuddhist's library for texts.
 
 ## Run and check
 - The Flutter version is pinned in `.fvmrc`. With fvm, use `fvm flutter` and `fvm dart`.
-- Run an app on the testing server: `flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/<app>/brand.json`. Without the flag, the app is WeBuddhist.
+- Run the app on the testing server: `flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/highest-dhamma/brand.json`. Without the flag, the app is WeBuddhist.
 - The checks CI runs, in order:
   ```sh
   flutter pub get --enforce-lockfile
@@ -17,16 +17,16 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
   flutter test
   flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
   flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
+  flutter test --dart-define-from-file=brand/highest-dhamma/brand.json test/core/brand/
   ```
 - `dart run tool/brand.dart doctor <app>` checks a brand folder and this computer's setup for it.
 
 ## Branches and commits
-- In the mother app, branch from `develop` and open pull requests to `develop`. Never push to `develop` or `main`.
-- In a community app, work on `main`.
+- Branch from `develop` and open pull requests to this repo's `develop`, never to `main`. Never push to `develop` or `main`.
 - Conventional Commits with a scope: `feat(brand): …`, `fix(reader): …`.
 
 ## Brands
-- An app's name, package name, look, languages and feature switches live only in `brand/<app>/brand.json`, read through `lib/core/brand/brand.dart`. Don't write them anywhere else. `brand/README.md` lists every key.
+- An app's name, package name, look, languages and feature switches live only in `brand/<app>/brand.json`, read through `lib/core/brand/brand.dart`. Don't write them anywhere else; `ios/Flutter/Brand.xcconfig` is written from it by `dart run tool/brand.dart ios <app>`. `brand/README.md` lists every key.
 - A brand's images live in its folder: the app icon in `brand/<app>/icon/` (regenerate with `dart run flutter_launcher_icons -f brand/<app>/flutter_launcher_icons.yaml`), and a community app's logo and other images in `brand/<app>/assets/`.
 - A new feature built in a community app goes behind a new `BRAND_FEATURE_*` switch, added to every `brand.json` and to `brand.dart`, and off in `brand/webuddhist/` and `brand/template/`. Then it can go to the mother app without changing WeBuddhist.
 - A switch removes only the feature's ways in: its tabs, buttons, tiles, rows and feed sections. A link into a feature that's off opens Home. No user ever sees a "not available" screen.

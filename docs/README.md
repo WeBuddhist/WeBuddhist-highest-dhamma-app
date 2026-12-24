@@ -1,4 +1,8 @@
-# WeBuddhist App — Documentation Hub
+# Highest Dhamma — Documentation Hub
+
+Most of these docs come from the WeBuddhist app, whose code this app shares.
+Where they say "WeBuddhist" they describe that shared code; the project
+[README](../README.md) says what differs here.
 
 Start here when you need more than the project [README](../README.md).
 [SUMMARY.md](./SUMMARY.md) lists every Markdown doc in the repository with its
@@ -9,7 +13,7 @@ status.
 | Location | What it holds |
 | --- | --- |
 | [`/README.md`](../README.md) | Setup, flavors, env keys, project structure, CI overview |
-| [`/CONTRIBUTING.md`](../CONTRIBUTING.md) | Automatic versioning rules |
+| [`/CONTRIBUTING.md`](../CONTRIBUTING.md) | Branches, pulling updates from WeBuddhist, how WeBuddhist versions and releases |
 | [`lib/features/<feature>/doc/README.md`](../lib/features/doc/README.md) | **Primary per-feature docs** — read the relevant one before changing a feature |
 | `docs/architecture/` | Cross-cutting design notes |
 | `docs/implementation/` | Notes on specific integrations and features |
@@ -22,6 +26,9 @@ status.
   Tolgee CDN, locale tag mapping, adding keys, the `tool/tolgee_sync.dart` CLI.
 - **[Local-first architecture](./architecture/LOCAL_FIRST_ARCHITECTURE.md)** —
   the Hive-backed local-first pattern used by Home, Mala and Me stats.
+- **[Separating from WeBuddhist](./implementation/SEPARATING_FROM_WEBUDDHIST.md)** —
+  which environment values to share, which this app needs of its own, and what
+  still points at WeBuddhist.
 - **[Airbridge setup](./implementation/AIRBRIDGE_SETUP.md)** — attribution /
   deep-link SDK and how its native secrets are injected.
 - **[Force update modal](./implementation/FORCE_UPDATE_MODAL.md)** — the

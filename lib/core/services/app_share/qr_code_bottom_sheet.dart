@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -15,10 +16,8 @@ import 'package:share_plus/share_plus.dart';
 class QrCodeBottomSheet extends StatefulWidget {
   const QrCodeBottomSheet({super.key});
 
-  static const String _iosAppStoreUrl =
-      'https://apps.apple.com/app/webuddhist/id6745810914';
-  static const String _androidPlayStoreUrl =
-      'https://play.google.com/store/apps/details?id=org.pecha.app';
+  static const String _iosAppStoreUrl = AppConfig.appStoreUrl;
+  static const String _androidPlayStoreUrl = AppConfig.playStoreUrl;
 
   static void show(BuildContext context) {
     showModalBottomSheet(
@@ -60,7 +59,7 @@ class _QrCodeBottomSheetState extends State<QrCodeBottomSheet>
     final url = platform == 'Android'
         ? QrCodeBottomSheet._androidPlayStoreUrl
         : QrCodeBottomSheet._iosAppStoreUrl;
-    return '''I'm using WeBuddhist to learn and practice Buddhism. Join me!
+    return '''I'm using ${Brand.appName} to learn and practice Buddhism. Join me!
 
 📲 Scan the QR code to download on $platform
 Or visit: $url''';
@@ -110,7 +109,7 @@ Or visit: $url''';
         ShareParams(
           files: [XFile(tempFile.path)],
           text: shareText,
-          subject: 'Download WeBuddhist on $platform',
+          subject: 'Download ${Brand.appName} on $platform',
         ),
       );
       if (mounted && ShareAnalytics.wasUsed(result)) {

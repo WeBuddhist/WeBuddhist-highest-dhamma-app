@@ -30,6 +30,13 @@ final updateAvailableProvider = StreamProvider<bool>((ref) async* {
     return;
   }
 
+  // A community app that isn't in the store yet has no update of its own, and
+  // must never send people to WeBuddhist's listing.
+  if (AppUpgradeService.storeUrl.isEmpty) {
+    yield false;
+    return;
+  }
+
   try {
     await AppUpgradeService.initialize(debugDisplayAlways: debugDisplayAlways);
   } catch (e) {

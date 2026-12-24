@@ -69,7 +69,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="webuddhist" />
+                <data android:scheme="${brandLinkScheme}" />
             </intent-filter>
             <!-- Airbridge: primary redirect domain ({APP_NAME}.airbridge.io) -->
             <intent-filter android:autoVerify="true">
@@ -122,6 +122,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
         <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="${brandFirebaseReporting}" />
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${brandFirebaseReporting}" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
